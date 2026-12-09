@@ -51,13 +51,9 @@ gdbpy_readline_wrapper (FILE *sys_stdin, FILE *sys_stdout,
       if (except.reason == RETURN_QUIT)
 	return NULL;
 
-      /* The thread state is nulled during gdbpy_readline_wrapper,
-	 with the original value saved in the following undocumented
-	 variable (see Python's Parser/myreadline.c and
-	 Modules/readline.c).  */
-      PyEval_RestoreThread (_PyOS_ReadlineTState);
+      PyGILState_STATE state = PyGILState_Ensure ();
       gdbpy_convert_exception (except);
-      PyEval_SaveThread ();
+      PyGILState_Release (state);
       return NULL;
     }
 
@@ -98,15 +94,12 @@ gdbpy_initialize_gdb_readline (void)
 import sys\n\
 \n\
 class GdbRemoveReadlineFinder:\n\
-  def find_module(self, fullname, path=None):\n\
+  def find_spec(self, fullname, path=None, target=None):\n\
     if fullname == 'readline' and path is None:\n\
-      return self\n\
+      raise ImportError('readline module disabled under GDB')\n\
     return None\n\
 \n\
-  def load_module(self, fullname):\n\
-    raise ImportError('readline module disabled under GDB')\n\
-\n\
-sys.meta_path.append(GdbRemoveReadlineFinder())\n\
+sys.meta_path.insert(0, GdbRemoveReadlineFinder())\n\
 ") == 0)
     PyOS_ReadlineFunctionPointer = gdbpy_readline_wrapper;
 }

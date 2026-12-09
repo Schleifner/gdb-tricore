@@ -89,4 +89,4 @@ configure \
 --with-system-zlib \
 --prefix=$INSTALL_PREFIX \
 --disable-werror \
---with-python
+--with-python=/usr/bin/python3

@@ -56,6 +56,17 @@ gdb_test_multiple "python print (23)" "verify python support" {
     -re "$gdb_prompt $"	{}
 }
 
+gdb_test_no_output "python gdb.GdbSetPythonDirectory(gdb.PYTHONDIR)" \
+    "reload gdb Python package"
+gdb_test "help function _strlen" ".*compute string length.*" \
+    "Python functions after package reload"
+gdb_test "python import gdb_nonexistent_module" \
+    "ModuleNotFoundError: No module named 'gdb_nonexistent_module'.*" \
+    "missing module with GDB import hook"
+gdb_test "python import readline" \
+    "ImportError: readline module disabled under GDB.*" \
+    "Python readline remains disabled"
+
 gdb_test_multiline "multi-line python command" \
   "python" "" \
   "print (23)" "" \

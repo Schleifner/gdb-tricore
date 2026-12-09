@@ -212,23 +212,16 @@ gdb_PySys_GetObject (const char *name)
 
 #define PySys_GetObject gdb_PySys_GetObject
 
-/* PySys_SetPath's 'path' parameter was missing the 'const' qualifier
-   before Python 3.6.  Hence, we wrap it in a function to avoid errors
-   when compiled with -Werror.  */
+/* Older Python versions lack the 'const' qualifier on PySys_SetObject's
+   'name' parameter.  */
 
-#ifdef IS_PY3K
-# define GDB_PYSYS_SETPATH_CHAR wchar_t
-#else
-# define GDB_PYSYS_SETPATH_CHAR char
-#endif
-
-static inline void
-gdb_PySys_SetPath (const GDB_PYSYS_SETPATH_CHAR *path)
+static inline int
+gdb_PySys_SetObject (const char *name, PyObject *value)
 {
-  PySys_SetPath (const_cast<GDB_PYSYS_SETPATH_CHAR *> (path));
+  return PySys_SetObject (const_cast<char *> (name), value);
 }
 
-#define PySys_SetPath gdb_PySys_SetPath
+#define PySys_SetObject gdb_PySys_SetObject
 
 /* Wrap PyGetSetDef to allow convenient construction with string
    literals.  Unfortunately, PyGetSetDef's 'name' and 'doc' members

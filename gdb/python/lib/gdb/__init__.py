@@ -17,10 +17,7 @@ import traceback
 import os
 import sys
 import _gdb
-
-if sys.version_info[0] > 2:
-    # Python 3 moved "reload"
-    from imp import reload
+from importlib import reload
 
 from _gdb import *
 

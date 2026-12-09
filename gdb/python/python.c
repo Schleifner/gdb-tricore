@@ -1906,11 +1906,9 @@ do_finish_initialization (const struct extension_language_defn *extlang)
   /* If sys.path is not defined yet, define it first.  */
   if (!(sys_path && PyList_Check (sys_path)))
     {
-#ifdef IS_PY3K
-      PySys_SetPath (L"");
-#else
-      PySys_SetPath ("");
-#endif
+      gdbpy_ref<> path (Py_BuildValue ("[s]", ""));
+      if (path == NULL || PySys_SetObject ("path", path.get ()) < 0)
+	return false;
       sys_path = PySys_GetObject ("path");
     }
   if (sys_path && PyList_Check (sys_path))
